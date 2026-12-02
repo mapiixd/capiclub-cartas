@@ -1,6 +1,5 @@
 "use client";
 import { useState, useMemo } from "react";
-import Link from "next/link";
 import {
   Search,
   SlidersHorizontal,
@@ -334,14 +333,10 @@ export function Catalog({
                 ? "Prueba otro nombre o cambia los filtros para seguir explorando."
                 : "Las cartas disponibles aparecerán aquí en cuanto la tienda las agregue."}
             </p>
-            {items.length ? (
+            {items.length > 0 && (
               <button className="button button-outline" onClick={clear}>
                 Limpiar búsqueda
               </button>
-            ) : (
-              <Link href="/admin" className="text-button">
-                Administrar carpeta
-              </Link>
             )}
           </div>
         )}

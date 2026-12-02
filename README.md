@@ -16,6 +16,8 @@ npm run dev
 
 Abre [el catálogo](http://127.0.0.1:3100) y entra a [Administración](http://127.0.0.1:3100/admin). La primera vez podrás crear el administrador, sin contraseña predeterminada. Usa al menos 12 caracteres.
 
+La dirección principal `/` es la vista para compartir con clientes: no muestra enlaces al login ni a la administración, incluso si el catálogo está vacío. La tienda entra directamente por `/admin`, que muestra el acceso privado. El panel y las operaciones de stock y tickets exigen sesión; separar la navegación no sustituye esa autenticación.
+
 Sin `DATABASE_URL`, el desarrollo usa **PGlite**, un PostgreSQL embebido que persiste en `.data/postgres/`. No necesitas instalar un servidor de base de datos. Esa carpeta contiene tus datos locales: no se sube a Git y debes respaldarla con la aplicación detenida. No ejecutes dos instancias sobre la misma carpeta.
 
 El inicio de la aplicación no carga datos de ejemplo automáticamente. Los tests usan bases aisladas.

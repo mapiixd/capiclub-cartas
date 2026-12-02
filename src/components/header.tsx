@@ -3,7 +3,7 @@ import Image from "next/image";
 import { LayoutGrid, LockKeyhole } from "lucide-react";
 export const storeName =
   process.env.NEXT_PUBLIC_STORE_NAME || "CapiClub Cartas";
-export function Header() {
+export function Header({ admin = false }: { admin?: boolean }) {
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -21,7 +21,7 @@ export function Header() {
           </span>
           <span>
             {storeName}
-            <small>CARPETA DE SINGLES</small>
+            <small>{admin ? "ADMINISTRACIÓN" : "CARPETA DE SINGLES"}</small>
           </span>
         </Link>
         <nav aria-label="Navegación principal">
@@ -29,14 +29,16 @@ export function Header() {
             <LayoutGrid size={17} />
             Catálogo
           </Link>
-          <Link
-            className="admin-link"
-            href="/admin"
-            aria-label="Administración"
-          >
-            <LockKeyhole size={16} />
-            <span>Administración</span>
-          </Link>
+          {admin && (
+            <Link
+              className="admin-link"
+              href="/admin"
+              aria-label="Administración"
+            >
+              <LockKeyhole size={16} />
+              <span>Administración</span>
+            </Link>
+          )}
         </nav>
       </div>
     </header>
