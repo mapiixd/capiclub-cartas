@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Layers3, LayoutGrid, LockKeyhole } from "lucide-react";
+import Image from "next/image";
+import { LayoutGrid, LockKeyhole } from "lucide-react";
 export const storeName =
   process.env.NEXT_PUBLIC_STORE_NAME || "CapiClub Cartas";
 export function Header() {
@@ -8,7 +9,15 @@ export function Header() {
       <div className="header-inner">
         <Link className="brand" href="/" aria-label={`${storeName}, inicio`}>
           <span className="brand-icon">
-            <Layers3 size={23} />
+            <Image
+              className="brand-logo"
+              src="/brand/capiclub-logo.webp"
+              alt=""
+              width={56}
+              height={56}
+              sizes="(max-width: 760px) 44px, 56px"
+              preload
+            />
           </span>
           <span>
             {storeName}
