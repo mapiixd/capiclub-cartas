@@ -59,13 +59,13 @@ El stock público se consulta al abrir o actualizar la página; no hay sincroniz
 2. Sube este repositorio a tu cuenta de Git e impórtalo en Vercel como Next.js.
 3. Configura las variables en Vercel:
 
-| Variable                 | Uso                                                                                                                                 |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`           | Conexión PostgreSQL privada. Para Supabase, usa el pooler en puerto 6543 con `?sslmode=require`. Nunca usar prefijo `NEXT_PUBLIC_`. |
-| `APP_URL`                | Origen HTTPS exacto del sitio, sin barra final.                                                                                     |
-| `SETUP_TOKEN`            | Secreto aleatorio para autorizar la creación del primer administrador.                                                              |
-| `NEXT_PUBLIC_STORE_NAME` | Nombre visible; opcional, por defecto CapiClub Cartas.                                                                              |
-| `NEXT_PUBLIC_WHATSAPP`   | Número internacional solo con dígitos, por ejemplo `56912345678`; opcional.                                                         |
+| Variable                 | Uso                                                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`           | Conexión PostgreSQL privada. Para Supabase, usa el pooler en puerto 6543 con `?sslmode=verify-full`. Nunca usar prefijo `NEXT_PUBLIC_`. |
+| `APP_URL`                | Origen HTTPS exacto del sitio, sin barra final.                                                                                         |
+| `SETUP_TOKEN`            | Secreto aleatorio para autorizar la creación del primer administrador.                                                                  |
+| `NEXT_PUBLIC_STORE_NAME` | Nombre visible; opcional, por defecto CapiClub Cartas.                                                                                  |
+| `NEXT_PUBLIC_WHATSAPP`   | Número internacional solo con dígitos, por ejemplo `56912345678`; opcional.                                                             |
 
 Genera la clave de instalación localmente:
 
@@ -76,7 +76,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 4. Ejecuta el despliegue. El esquema inicial se prepara automáticamente en la primera conexión, bajo un bloqueo de migración y en una transacción. También puedes prepararlo con `npm run db:migrate` usando `DATABASE_URL` en el entorno.
 5. Abre `/admin`, ingresa tu clave de instalación y crea el administrador. Después de crearlo, el alta inicial queda cerrada. No existe registro público de administradores adicionales.
 
-En producción la aplicación **exige PostgreSQL externo**. No persiste stock en el filesystem temporal de Vercel. Las conexiones usan consultas parametrizadas y prepared statements desactivados para compatibilidad con el pooler.
+En producción la aplicación **exige PostgreSQL externo**. No persiste stock en el filesystem temporal de Vercel. Las conexiones usan `pg`, consultas parametrizadas sin nombre y una conexión por instancia para compatibilidad con el pooler. Cada transacción usa un mismo cliente hasta confirmar o revertir.
 
 La base se utiliza solo desde el servidor; no hacen falta claves de Supabase en el navegador. Las migraciones habilitan RLS sin políticas públicas en todas las tablas, para bloquear su lectura anónima mediante la Data API. No agregues políticas públicas; opcionalmente desactiva esa API si no la necesitas. Ver [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

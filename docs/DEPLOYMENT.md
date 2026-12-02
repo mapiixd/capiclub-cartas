@@ -2,7 +2,9 @@
 
 ## PostgreSQL en Supabase
 
-Usar un proyecto dedicado a esta aplicación. La conexión `DATABASE_URL` es un secreto del servidor. Para Vercel se recomienda el pooler en modo transacción, con `sslmode=require`. El driver desactiva prepared statements y limita el pool a tres conexiones por instancia.
+Usar un proyecto dedicado a esta aplicación. La conexión `DATABASE_URL` es un secreto del servidor. Para Vercel se recomienda el pooler en modo transacción (puerto 6543), con TLS y verificación del certificado (`sslmode=verify-full`). Copiar el hostname exacto desde **Connect → Transaction pooler** de Supabase; no deducirlo a partir de la región. Reemplazar la contraseña en la URL usando codificación URL si contiene caracteres especiales.
+
+El driver `pg` limita el pool a una conexión por instancia y usa consultas parametrizadas sin nombre. Cada transacción reserva el mismo cliente hasta confirmar o revertir, y siempre lo devuelve al pool. Esto evita las incompatibilidades de pipelining del pooler compartido con Postgres.js documentadas por [Supabase](https://supabase.com/docs/guides/database/postgres-js). No desactivar la verificación TLS.
 
 Supabase puede exponer tablas del esquema `public` mediante su Data API. Esta app no usa esa API: accede directamente a PostgreSQL desde el servidor. La migración 2 habilita RLS sin políticas públicas en todas sus tablas. No crear políticas anónimas para tickets, sesiones, administradores ni movimientos. Opcionalmente se puede desactivar la Data API si no se necesita.
 

@@ -18,54 +18,40 @@ export async function createDatabase(
 ): Promise<Database> {
   let db: Database;
   if (url) {
-    const { default: postgres } = await import("postgres");
-    const sql = postgres(url, {
-      prepare: false,
-      max: 3,
-      idle_timeout: 20,
-      connect_timeout: 15,
-    });
-    const wrap = (client: { unsafe: (...args: any[]) => any }): Queryable => ({
-      async query<T extends Record<string, unknown>>(
-        query: string,
-        params: unknown[] = [],
-      ) {
-        return (await client.unsafe(query, params)) as T[];
-      },
-    });
-    db = {
-      ...wrap(sql),
-      transaction: async (fn) =>
-        (await sql.begin(async (tx) => fn(wrap(tx)))) as never,
-      close: () => sql.end(),
-    };
+    const { openRemoteDatabase } = await import("./db-remote");
+    db = openRemoteDatabase(url);
   } else {
     if (process.env.NODE_ENV === "production")
       throw new Error("Configura DATABASE_URL para ejecutar en producción.");
     const { openLocalDatabase } = await import("./db-local");
     db = await openLocalDatabase(localPath);
   }
-  await db.transaction(async (tx) => {
-    await tx.query("SELECT pg_advisory_xact_lock(72190312)");
-    await tx.query(
-      "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())",
-    );
-    for (const migration of migrations) {
-      const [applied] = await tx.query(
-        "SELECT version FROM schema_migrations WHERE version=$1",
-        [migration.version],
+  try {
+    await db.transaction(async (tx) => {
+      await tx.query("SELECT pg_advisory_xact_lock(72190312)");
+      await tx.query(
+        "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())",
       );
-      if (applied) continue;
-      for (const statement of migration.sql
-        .split(";")
-        .map((s) => s.trim())
-        .filter(Boolean))
-        await tx.query(statement);
-      await tx.query("INSERT INTO schema_migrations(version) VALUES($1)", [
-        migration.version,
-      ]);
-    }
-  });
+      for (const migration of migrations) {
+        const [applied] = await tx.query(
+          "SELECT version FROM schema_migrations WHERE version=$1",
+          [migration.version],
+        );
+        if (applied) continue;
+        for (const statement of migration.sql
+          .split(";")
+          .map((s) => s.trim())
+          .filter(Boolean))
+          await tx.query(statement);
+        await tx.query("INSERT INTO schema_migrations(version) VALUES($1)", [
+          migration.version,
+        ]);
+      }
+    });
+  } catch (error) {
+    await db.close().catch(() => {});
+    throw error;
+  }
   return db;
 }
 
