@@ -18,7 +18,21 @@ Abre [el catálogo](http://127.0.0.1:3100) y entra a [Administración](http://12
 
 Sin `DATABASE_URL`, el desarrollo usa **PGlite**, un PostgreSQL embebido que persiste en `.data/postgres/`. No necesitas instalar un servidor de base de datos. Esa carpeta contiene tus datos locales: no se sube a Git y debes respaldarla con la aplicación detenida. No ejecutes dos instancias sobre la misma carpeta.
 
-No se cargan cartas ni ventas de ejemplo en tu inventario. Los tests usan bases aisladas.
+El inicio de la aplicación no carga datos de ejemplo automáticamente. Los tests usan bases aisladas.
+
+### Cartas de prueba solicitadas
+
+`fixtures/requested-demo-cards.json` contiene las 20 cartas solicitadas el 2 de diciembre de 2026: 10 de One Piece (OP17/OP18) y 10 de Pokémon. Son versiones regulares en inglés, condición NM, con **3 unidades y un precio ficticio de 1.000 CLP por carta**. El archivo conserva las referencias de origen; solo incluye estas cartas, no bases completas.
+
+Con el servidor detenido, la carga explícita se ejecuta con:
+
+```powershell
+npm run seed:demo -- --confirm-local-demo
+```
+
+Solo escribe en `.data/postgres`, rechaza conexiones de producción y no duplica las cartas ni reinicia sus cantidades al repetirla. Conserva las cuentas existentes. Si todavía no existe un administrador, deja habilitada su creación y prepara las cartas como stock inicial de prueba, sin generar credenciales ni movimientos operativos a nombre de una persona inexistente. Con administrador existente, registra los ingresos en el historial.
+
+Para Pokémon sin edición especificada se eligieron: Crispin (Stellar Crown), Talonflame ex (Delta Reign), Budew (Prismatic Evolutions), Dreepy/Drakloak/Dragapult ex (Twilight Masquerade), Ultra Ball (Scarlet & Violet), Boss's Orders (Paldea Evolved) y Fezandipiti ex (Shrouded Fable). Mew ex se corrigió a **30th Celebration, 066/128** por indicación del usuario. Las cartas de Pokémon y OP18 se ingresan como referencias manuales verificadas porque el proveedor activo todavía no entrega esos datos; sus imágenes siguen siendo externas.
 
 Opcionalmente copia `.env.example` a `.env.local` para personalizar el nombre, WhatsApp o la conexión. Reinicia `npm run dev` después de cambiar variables de entorno.
 
