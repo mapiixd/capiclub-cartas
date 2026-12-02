@@ -62,6 +62,7 @@ El stock público se consulta al abrir o actualizar la página; no hay sincroniz
 | Variable                 | Uso                                                                                                                                     |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`           | Conexión PostgreSQL privada. Para Supabase, usa el pooler en puerto 6543 con `?sslmode=verify-full`. Nunca usar prefijo `NEXT_PUBLIC_`. |
+| `DATABASE_SSL_CA`        | Certificado raíz público PEM de Supabase, descargado desde Database Settings → SSL Configuration. Necesario si Node no confía en su CA. |
 | `APP_URL`                | Origen HTTPS exacto del sitio, sin barra final.                                                                                         |
 | `SETUP_TOKEN`            | Secreto aleatorio para autorizar la creación del primer administrador.                                                                  |
 | `NEXT_PUBLIC_STORE_NAME` | Nombre visible; opcional, por defecto CapiClub Cartas.                                                                                  |

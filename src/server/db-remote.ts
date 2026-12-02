@@ -1,9 +1,30 @@
 import { Pool, type PoolClient } from "pg";
 import type { Database, Queryable } from "./db";
 
-export function openRemoteDatabase(url: string): Database {
+export function openRemoteDatabase(
+  url: string,
+  ca = process.env.DATABASE_SSL_CA?.trim(),
+): Database {
+  let connectionString = url;
+  if (ca) {
+    const parsed = new URL(url);
+    // pg replaces the explicit ssl object when these URI options are present.
+    for (const option of [
+      "ssl",
+      "sslmode",
+      "sslcert",
+      "sslkey",
+      "sslrootcert",
+      "uselibpqcompat",
+    ])
+      parsed.searchParams.delete(option);
+    connectionString = parsed.toString();
+  }
   const pool = new Pool({
-    connectionString: url,
+    connectionString,
+    ...(ca
+      ? { ssl: { ca: ca.replace(/\\n/g, "\n"), rejectUnauthorized: true } }
+      : {}),
     max: 1,
     idleTimeoutMillis: 20_000,
     connectionTimeoutMillis: 15_000,

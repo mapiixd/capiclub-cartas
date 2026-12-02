@@ -3,6 +3,7 @@ import { openRemoteDatabase } from "@/server/db-remote";
 import { createDatabase } from "@/server/db";
 
 const driver = vi.hoisted(() => ({
+  options: vi.fn(),
   query: vi.fn(),
   release: vi.fn(),
   connect: vi.fn(),
@@ -11,6 +12,9 @@ const driver = vi.hoisted(() => ({
 }));
 vi.mock("pg", () => ({
   Pool: class {
+    constructor(options: unknown) {
+      driver.options(options);
+    }
     on() {}
     connect = driver.connect;
     query = driver.poolQuery;
@@ -30,6 +34,23 @@ beforeEach(() => {
 });
 
 describe("conexión remota y transacciones", () => {
+  it("conserva la CA y verifica el servidor aunque la URI contenga sslmode", async () => {
+    openRemoteDatabase(
+      "postgresql://cards:example@pooler.example.test:6543/postgres?sslmode=verify-full&application_name=cartas",
+      "public-root-ca",
+    );
+    const options = driver.options.mock.calls[0][0];
+    const { Client } = await vi.importActual<typeof import("pg")>("pg");
+    const client = new Client(options);
+    expect(client.ssl).toEqual({
+      ca: "public-root-ca",
+      rejectUnauthorized: true,
+    });
+    expect(
+      new URL(options.connectionString).searchParams.get("application_name"),
+    ).toBe("cartas");
+    expect(options.max).toBe(1);
+  });
   it("mantiene una venta en el mismo cliente y entrega su resultado después de confirmar", async () => {
     const db = openRemoteDatabase("postgresql://unused");
     driver.query.mockImplementation(async (sql: string) => ({
