@@ -66,4 +66,39 @@ export const migrations = [
     ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
   `,
   },
+  {
+    version: 3,
+    sql: `
+    ALTER TABLE stock DROP CONSTRAINT stock_source_check;
+    ALTER TABLE stock ADD CONSTRAINT stock_source_check CHECK (source IN ('tcgdex','optcg','tcgcsv','manual'));
+    CREATE TABLE tcgcsv_catalog_groups (
+      group_id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL,
+      modified_on TEXT NOT NULL DEFAULT '',
+      cards JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(cards)='array'),
+      active BOOLEAN NOT NULL DEFAULT FALSE,
+      updated_at TIMESTAMPTZ,
+      pending_cards JSONB CHECK (pending_cards IS NULL OR jsonb_typeof(pending_cards)='array'),
+      pending_name TEXT,
+      pending_modified_on TEXT,
+      pending_version TEXT
+    );
+    CREATE TABLE tcgcsv_catalog_sync (
+      id INTEGER PRIMARY KEY CHECK (id=1),
+      source_version TEXT,
+      checked_at TIMESTAMPTZ,
+      completed_at TIMESTAMPTZ,
+      attempted_at TIMESTAMPTZ,
+      pending_version TEXT,
+      pending_groups JSONB CHECK (pending_groups IS NULL OR jsonb_typeof(pending_groups)='array'),
+      lease_token UUID,
+      lease_until TIMESTAMPTZ,
+      last_error TEXT NOT NULL DEFAULT '',
+      group_count INTEGER NOT NULL DEFAULT 0 CHECK (group_count>=0),
+      card_count INTEGER NOT NULL DEFAULT 0 CHECK (card_count>=0)
+    );
+    ALTER TABLE tcgcsv_catalog_groups ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE tcgcsv_catalog_sync ENABLE ROW LEVEL SECURITY;
+    `,
+  },
 ];

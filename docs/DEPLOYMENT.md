@@ -31,7 +31,25 @@ Configurar `DATABASE_URL`, `APP_URL` y un `SETUP_TOKEN` aleatorio de 32 bytes co
 
 Una vez creado el primer administrador, el sistema rechaza cualquier otra alta inicial incluso con el token correcto.
 
-## Datos y copias
+## Catálogo de One Piece desde TCGCSV
+
+El catálogo de referencia se descarga en el servidor y se guarda como JSON compacto en las tablas privadas `tcgcsv_catalog_groups` y `tcgcsv_catalog_sync` de Supabase. No se incluyen bases de cartas en el repositorio ni se descargan imágenes. Esta caché es independiente del stock operativo.
+
+- `vercel.json` ejecuta `/api/cron/tcgcsv` una vez al día a las 23:00 UTC, después de la publicación diaria del proveedor. En Hobby la ejecución puede ocurrir dentro de esa hora.
+- Configurar `CRON_SECRET` como secreto de Production antes de desplegar. Vercel lo envía como `Authorization: Bearer ...`; sin él el endpoint devuelve 401.
+- Primero se consulta `last-updated.txt`. Si no cambió, no se descargan colecciones. Si cambió, se consulta la lista de One Piece (categoría 68) y se descargan solo las colecciones nuevas o con `modifiedOn` diferente.
+- Se identifica la aplicación con `User-Agent`, se espera al menos 150 ms entre solicitudes y no se consultan precios, otros juegos ni archivos históricos. Las búsquedas no llaman al proveedor.
+- Los archivos nuevos quedan en preparación hasta validar la descarga completa. La publicación es una transacción: si algo falla, continúa disponible toda la versión anterior. Un reintento retoma las colecciones ya descargadas ese día.
+- Una concesión temporal en PostgreSQL impide ejecuciones simultáneas y vence si la función se interrumpe. La duración máxima es 300 segundos. El cron de Vercel no reintenta automáticamente una ejecución fallida; la siguiente ejecución retoma lo pendiente.
+- Para la primera carga o un reintento operativo, ejecutar una solicitud GET a la ruta del cron usando el mismo secreto desde un entorno seguro. No guardar el secreto en URLs, comandos del historial ni documentos compartidos. El endpoint evita repetir una actualización ya comprobada ese día.
+
+El buscador indica la fecha de la última publicación completa y advierte si la actualización falló o la copia supera 72 horas. Los errores del proceso quedan registrados en los logs de Vercel y en `last_error`; una búsqueda sin primera copia completa ofrece el ingreso manual.
+
+Las cartas existentes de `optcg` o `manual` conservan sus identificadores, precios, cantidades e historial. Los nuevos ingresos de TCGCSV usan el `productId` de TCGplayer para distinguir artes alternativas. Para reponer una entrada anterior, editar su cantidad; no se fusionan automáticamente referencias de proveedores distintos.
+
+Referencias: [uso de TCGCSV](https://tcgcsv.com/docs#usage-guidelines), [cron en Vercel](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
+
+## Respaldo del stock
 
 Los datos locales están en `.data/postgres/`, exclusivos del modo desarrollo. Detener todas las instancias antes de copiar esa carpeta. No ejecutar dos procesos de PGlite sobre la misma carpeta.
 

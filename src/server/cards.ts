@@ -1,5 +1,7 @@
 import type { CardReference, Game } from "@/lib/types";
 import { DomainError } from "./inventory";
+import { getDb } from "./db";
+import { searchOnePieceCatalog } from "./tcgcsv";
 
 const cache = new Map<string, { until: number; value: unknown }>();
 class ProviderError extends Error {
@@ -60,18 +62,6 @@ function isPocket(card: any, pocketSets: Set<string>) {
     pocketSets.has(String(card.set?.id ?? pokemonSetId(String(card.id)))) ||
     (typeof card.image === "string" && card.image.includes("/tcgp/"))
   );
-}
-function onePieceCard(card: any): CardReference {
-  return {
-    game: "one-piece",
-    source: "optcg",
-    externalId: String(card.card_image_id ?? card.card_set_id),
-    name: String(card.card_name),
-    code: String(card.card_set_id ?? ""),
-    setName: String(card.set_name ?? "Starter / Promo"),
-    rarity: String(card.rarity ?? ""),
-    imageUrl: String(card.card_image ?? ""),
-  };
 }
 export async function cardDetail(id: string, language = "en") {
   if (
@@ -151,62 +141,5 @@ export async function searchCards(game: Game, query: string, language = "en") {
       );
     }
   }
-  const codeMatch = query
-    .toUpperCase()
-    .replace(/\s/g, "")
-    .match(/^((?:OP|ST|EB|PRB)\d{2}-\d{3}|P-\d{3})(_[A-Z0-9]+)?$/);
-  if (codeMatch) {
-    try {
-      const code = codeMatch[1];
-      const endpoint = code.startsWith("P-")
-        ? "allPromoCards/"
-        : `${code.startsWith("ST") ? "decks" : "sets"}/card/${encodeURIComponent(code)}/`;
-      const data = await cachedJson(`https://www.optcgapi.com/api/${endpoint}`);
-      if (!Array.isArray(data)) throw new Error("Invalid provider response");
-      const cards = data
-        .filter((card) => String(card.card_set_id).toUpperCase() === code)
-        .map(onePieceCard)
-        .filter(
-          (card) =>
-            !codeMatch[2] ||
-            card.externalId.toUpperCase() === `${code}${codeMatch[2]}`,
-        )
-        .slice(0, 48);
-      return { cards, warning: "" };
-    } catch (error) {
-      if (error instanceof ProviderError && error.status === 404)
-        return { cards: [], warning: "" };
-      throw new DomainError(
-        "El catálogo de One Piece no está disponible ahora. Puedes ingresar la carta manualmente.",
-        503,
-      );
-    }
-  }
-  const results = await Promise.allSettled(
-    ["sets", "decks", "promos"].map(async (group) => {
-      const url = new URL(`https://www.optcgapi.com/api/${group}/filtered/`);
-      url.searchParams.set("card_name", query);
-      const data = await cachedJson(url.toString());
-      if (!Array.isArray(data)) throw new Error("Invalid provider response");
-      return data.map(onePieceCard);
-    }),
-  );
-  const success = results.filter((r) => r.status === "fulfilled");
-  if (!success.length)
-    throw new DomainError(
-      "El catálogo de One Piece no está disponible ahora. Puedes ingresar la carta manualmente.",
-      503,
-    );
-  const cards = [
-    ...new Map(
-      success.flatMap((r) => r.value).map((card) => [card.externalId, card]),
-    ).values(),
-  ].slice(0, 48);
-  return {
-    cards,
-    warning:
-      success.length < results.length
-        ? "Algunas colecciones no respondieron. Los resultados pueden estar incompletos."
-        : "",
-  };
+  return searchOnePieceCatalog(await getDb(), query);
 }

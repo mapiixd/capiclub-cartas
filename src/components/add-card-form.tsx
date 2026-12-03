@@ -19,6 +19,7 @@ import {
 } from "@/lib/types";
 import { Alert, Busy, CardImage, adminRequest } from "./ui";
 import { CardPreview } from "./card-preview";
+import { dateTime } from "@/lib/format";
 
 const emptyCard = (game: Game): CardReference => ({
   game,
@@ -44,6 +45,7 @@ export function AddCardForm() {
   const [error, setError] = useState("");
   const [searchError, setSearchError] = useState("");
   const [warning, setWarning] = useState("");
+  const [catalogUpdatedAt, setCatalogUpdatedAt] = useState<string | null>(null);
   const router = useRouter();
   function changeMode(value: boolean) {
     setManual(value);
@@ -65,6 +67,7 @@ export function AddCardForm() {
       if (!response.ok) throw new Error(result.error);
       setCards(result.cards);
       setWarning(result.warning);
+      setCatalogUpdatedAt(result.updatedAt ?? null);
       setSearched(true);
     } catch (e) {
       setSearchError((e as Error).message);
@@ -278,8 +281,11 @@ export function AddCardForm() {
                 </div>
               )}
               <p className="provider-credit">
-                Datos de {game === "pokemon" ? "TCGdex" : "OPTCG API"}. Los
-                precios y el stock los define tu tienda.
+                Datos de {game === "pokemon" ? "TCGdex" : "TCGCSV / TCGplayer"}.
+                {game === "one-piece" && catalogUpdatedAt && (
+                  <> Catálogo actualizado: {dateTime(catalogUpdatedAt)}.</>
+                )}{" "}
+                Los precios y el stock los define tu tienda.
               </p>
             </>
           ) : (

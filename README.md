@@ -42,7 +42,7 @@ Opcionalmente copia `.env.example` a `.env.local` para personalizar el nombre, W
 
 - Catálogo público sin registro: búsqueda, filtros por juego, set, idioma y condición; orden por nombre o precio; detalle de la carta.
 - Sesión de administrador con contraseña derivada con scrypt, cookie HttpOnly y revocación al cerrar sesión.
-- Búsqueda de cartas en TCGdex (Pokémon) y OPTCG API (One Piece).
+- Búsqueda de cartas en TCGdex (Pokémon) y un catálogo diario de TCGCSV / TCGplayer (One Piece).
 - Los resultados muestran su edición y permiten ampliar la imagen con un zoom de 2×. Pokémon consulta las ediciones del idioma elegido y excluye las colecciones de Pokémon Pocket, incluso al buscar por código.
 - Ingreso manual si falta una carta o el proveedor no responde. Las imágenes son URLs externas opcionales.
 - Stock separado por carta del proveedor, variante, idioma y condición; precio propio de la tienda en CLP enteros.
@@ -101,9 +101,11 @@ Los tests de inventario ejecutan PostgreSQL embebido en memoria. Cubren transacc
 ## APIs de cartas
 
 - [TCGdex](https://tcgdex.dev/faq): datos, sets e imágenes de Pokémon, con idiomas y cobertura variables.
-- [OPTCG API](https://www.optcgapi.com/documentation): cartas de sets, starter decks y promos. Se conserva `card_image_id` para distinguir artes alternativas.
+- [TCGCSV](https://tcgcsv.com/docs): One Piece en inglés, incluidos sets recientes como OP18. Guarda metadatos compactos en Supabase y usa `productId` para distinguir las artes alternativas. Las referencias antiguas de OPTCG API siguen siendo válidas en el inventario existente.
 
-Las búsquedas solo están disponibles al administrador y usan caché en memoria de 15 minutos, con límites de resultados y timeout. El catálogo de la tienda lee sus propios registros; no consulta la API en cada visita. Las imágenes se cargan de forma diferida desde el proveedor y muestran un reemplazo si fallan.
+Las búsquedas solo están disponibles al administrador. Pokémon usa caché en memoria de 15 minutos, límites de resultados y timeout. One Piece lee una copia persistente del catálogo en Supabase: el servidor comprueba una vez al día la fecha de publicación de TCGCSV y descarga únicamente las colecciones nuevas o modificadas. Conserva toda la última versión válida si la actualización falla, y puede retomar archivos ya descargados. No se descargan imágenes, precios ni historiales. El catálogo público lee exclusivamente el stock de la tienda.
+
+Configurar `CRON_SECRET` en Vercel Production para la tarea diaria de las 23:00 UTC y ejecutar la primera carga autenticada. Ver [operación de las descargas](docs/DEPLOYMENT.md#catálogo-de-one-piece-desde-tcgcsv). Las imágenes se cargan de forma diferida desde el proveedor y muestran un reemplazo si fallan.
 
 En la verificación inicial del 2 de diciembre de 2026, OPTCG API respondió correctamente; TCGdex presentó `CERT_HAS_EXPIRED`. Se mantiene la validación TLS y se ofrece ingreso manual como alternativa.
 

@@ -9,6 +9,7 @@ El repositorio, la base de datos, las sesiones y los movimientos pertenecen excl
 - Next.js App Router con TypeScript y React. Componentes de servidor para leer datos y cliente para filtros, formularios y borrador del ticket.
 - CSS propio responsive, sin framework de componentes. Iconos Lucide. Tipografías web con fallback del sistema.
 - Node.js como runtime. Consultas PostgreSQL parametrizadas mediante `pg` en producción y PGlite en desarrollo. Las transacciones reservan un mismo cliente; el pool remoto admite una conexión por instancia.
+- One Piece usa un catálogo TCGCSV compacto en Supabase, actualizado diariamente por un cron autenticado. Se descargan solo colecciones modificadas; una zona de preparación por colección permite reanudar fallos y publicar el conjunto completo de forma atómica. Las búsquedas leen la copia publicada sin acceder a TCGCSV.
 - `src/server/db.ts`: conexión y aplicación del esquema versionado inicial. `.data/` nunca se versiona.
 - `src/server/inventory.ts`: reglas de stock, tickets, historial e idempotencia, independientes del transporte HTTP.
 - `src/server/auth.ts`: sesiones opacas de siete días, almacenadas como hash SHA-256. Contraseñas con salt y scrypt. Limitación persistente de intentos por cuenta.

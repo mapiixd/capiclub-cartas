@@ -12,7 +12,7 @@ export const conditionNames: Record<string, string> = {
   HP: "Heavily Played",
   DMG: "Damaged",
 };
-export type CardSource = "tcgdex" | "optcg" | "manual";
+export type CardSource = "tcgdex" | "optcg" | "tcgcsv" | "manual";
 export interface CardReference {
   game: Game;
   source: CardSource;

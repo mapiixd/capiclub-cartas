@@ -4,7 +4,7 @@ import { conditions, games } from "./types";
 const text = (max: number) => z.string().trim().max(max);
 export const stockSchema = z.object({
   game: z.enum(games),
-  source: z.enum(["tcgdex", "optcg", "manual"]),
+  source: z.enum(["tcgdex", "optcg", "tcgcsv", "manual"]),
   externalId: text(150).default(""),
   name: text(200).min(1, "Escribe el nombre de la carta."),
   code: text(80).default(""),

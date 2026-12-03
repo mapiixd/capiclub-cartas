@@ -17,7 +17,10 @@ export function CardPreview({
     card.source === "tcgdex" &&
     card.imageUrl.startsWith("https://assets.tcgdex.net/")
       ? card.imageUrl.replace(/\/low\.webp$/, "/high.webp")
-      : card.imageUrl;
+      : card.source === "tcgcsv" &&
+          card.imageUrl.startsWith("https://tcgplayer-cdn.tcgplayer.com/")
+        ? card.imageUrl.replace(/_200w\.jpg$/, "_in_1000x1000.jpg")
+        : card.imageUrl;
   return (
     <Modal title={card.name} onClose={onClose}>
       <div className="card-preview-meta">
