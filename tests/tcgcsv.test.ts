@@ -61,7 +61,8 @@ function upstream(
     return Response.json({ success: true, results: products });
   });
 }
-const bootstrap = (fetcher = upstream()) => syncTcgcsv(db, { fetcher, pause });
+const bootstrap = (fetcher: typeof fetch = upstream()) =>
+  syncTcgcsv(db, { fetcher, pause });
 const nextDay = () =>
   db.query("UPDATE tcgcsv_catalog_sync SET checked_at=NOW()-INTERVAL '1 day'");
 
