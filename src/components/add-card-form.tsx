@@ -9,6 +9,7 @@ import {
   PencilLine,
   Zap,
   Swords,
+  ZoomIn,
 } from "lucide-react";
 import {
   conditions,
@@ -17,6 +18,7 @@ import {
   type Game,
 } from "@/lib/types";
 import { Alert, Busy, CardImage, adminRequest } from "./ui";
+import { CardPreview } from "./card-preview";
 
 const emptyCard = (game: Game): CardReference => ({
   game,
@@ -35,6 +37,7 @@ export function AddCardForm() {
   const [language, setLanguage] = useState("en");
   const [cards, setCards] = useState<CardReference[]>([]);
   const [selected, setSelected] = useState<CardReference | null>(null);
+  const [preview, setPreview] = useState<CardReference | null>(null);
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -201,6 +204,11 @@ export function AddCardForm() {
                   {searching ? <Busy>Buscando…</Busy> : "Buscar"}
                 </button>
               </form>
+              {game === "pokemon" && (
+                <p className="helper pokemon-catalog-scope">
+                  Solo cartas del TCG físico · Pokémon Pocket excluido
+                </p>
+              )}
               {searchError && (
                 <div className="search-feedback">
                   <Alert>{searchError}</Alert>
@@ -220,24 +228,38 @@ export function AddCardForm() {
               {cards.length > 0 ? (
                 <div className="search-results">
                   {cards.map((card) => (
-                    <button
-                      type="button"
-                      disabled={searching || busy}
+                    <div
                       key={card.externalId}
                       className={`search-result ${selected?.externalId === card.externalId ? "selected" : ""}`}
-                      onClick={() => choose(card)}
                     >
-                      <CardImage src={card.imageUrl} name={card.name} />
-                      <span>
-                        <strong>{card.name}</strong>
-                        <small>
-                          {card.code} {card.setName && `· ${card.setName}`}
-                        </small>
-                      </span>
-                      {selected?.externalId === card.externalId && (
-                        <Check size={18} />
-                      )}
-                    </button>
+                      <button
+                        type="button"
+                        className="search-result-preview"
+                        disabled={!card.imageUrl}
+                        onClick={() => setPreview(card)}
+                        aria-label={`Ampliar ${card.name}, ${card.setName || card.code}`}
+                      >
+                        <CardImage src={card.imageUrl} name={card.name} />
+                        <ZoomIn size={13} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="search-result-select"
+                        disabled={searching || busy}
+                        onClick={() => choose(card)}
+                      >
+                        <span>
+                          <strong>{card.name}</strong>
+                          <small>{card.code}</small>
+                          <span className="search-result-set">
+                            {card.setName || "Edición sin especificar"}
+                          </span>
+                        </span>
+                        {selected?.externalId === card.externalId && (
+                          <Check size={18} aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
                   ))}
                 </div>
               ) : (
@@ -287,7 +309,16 @@ export function AddCardForm() {
           >
             {!manual && (
               <div className="selected-card-mini">
-                <CardImage src={selected.imageUrl} name={selected.name} />
+                <button
+                  type="button"
+                  className="selected-card-preview"
+                  disabled={!selected.imageUrl}
+                  onClick={() => setPreview(selected)}
+                  aria-label={`Ampliar ${selected.name}`}
+                >
+                  <CardImage src={selected.imageUrl} name={selected.name} />
+                  <ZoomIn size={14} aria-hidden="true" />
+                </button>
                 <div>
                   <strong>{selected.name}</strong>
                   <span className="badge badge-green">
@@ -447,6 +478,9 @@ export function AddCardForm() {
           </div>
         )}
       </section>
+      {preview && (
+        <CardPreview card={preview} onClose={() => setPreview(null)} />
+      )}
     </div>
   );
 }

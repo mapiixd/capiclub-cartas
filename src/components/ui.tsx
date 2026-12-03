@@ -6,15 +6,19 @@ export function CardImage({
   src,
   name,
   className = "",
+  fallbackSrc,
 }: {
   src: string;
   name: string;
   className?: string;
+  fallbackSrc?: string;
 }) {
   const ref = useRef<HTMLImageElement>(null);
+  const fallbackTried = useRef(false);
   useEffect(() => {
     if (ref.current) ref.current.style.display = "";
-  }, [src]);
+    fallbackTried.current = false;
+  }, [src, fallbackSrc]);
   return (
     <div className={`card-image ${className}`}>
       <div className="image-fallback" aria-hidden="true">
@@ -30,6 +34,11 @@ export function CardImage({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={(e) => {
+            if (fallbackSrc && fallbackSrc !== src && !fallbackTried.current) {
+              fallbackTried.current = true;
+              e.currentTarget.src = fallbackSrc;
+              return;
+            }
             e.currentTarget.style.display = "none";
           }}
         />

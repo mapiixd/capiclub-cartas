@@ -1465,7 +1465,16 @@ td strong {
   background: #fff6ef;
   border-color: #f2d4c6;
 }
-.search-result > .card-image {
+.search-result-preview {
+  position: relative;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+  border-radius: 4px;
+}
+.search-result-preview > .card-image {
   width: 44px;
   height: 62px;
   border-radius: 4px;
@@ -1477,7 +1486,19 @@ td strong {
 .search-result .image-fallback svg {
   width: 19px;
 }
-.search-result > span {
+.search-result-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.search-result-select > span {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -1491,8 +1512,69 @@ td strong {
   font-size: 0.75rem;
   color: #8f99aa;
 }
-.search-result > svg {
+.search-result-select > svg {
   color: var(--accent);
+  flex-shrink: 0;
+}
+.search-result-set {
+  color: #59677d;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.search-result-preview > svg,
+.selected-card-preview > svg {
+  position: absolute;
+  bottom: -3px;
+  right: -4px;
+  padding: 3px;
+  box-sizing: content-box;
+  background: white;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.selected-card-preview {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.pokemon-catalog-scope {
+  margin-top: 10px;
+}
+.card-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 24px;
+}
+.card-preview-meta span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.card-preview-stage {
+  max-height: 60dvh;
+  overflow: auto;
+  padding: 16px;
+  background: #f1f3f7;
+}
+.card-preview-stage > .card-image {
+  width: min(100%, 360px);
+  aspect-ratio: 5 / 7;
+  margin: 0 auto;
+}
+.card-preview-stage.is-zoomed > .card-image {
+  width: min(200%, 720px);
+  max-width: none;
+}
+.card-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
 }
 .stock-entry-panel label {
   font-size: 0.8rem;

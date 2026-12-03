@@ -43,6 +43,7 @@ Opcionalmente copia `.env.example` a `.env.local` para personalizar el nombre, W
 - Catálogo público sin registro: búsqueda, filtros por juego, set, idioma y condición; orden por nombre o precio; detalle de la carta.
 - Sesión de administrador con contraseña derivada con scrypt, cookie HttpOnly y revocación al cerrar sesión.
 - Búsqueda de cartas en TCGdex (Pokémon) y OPTCG API (One Piece).
+- Los resultados muestran su edición y permiten ampliar la imagen con un zoom de 2×. Pokémon consulta las ediciones del idioma elegido y excluye las colecciones de Pokémon Pocket, incluso al buscar por código.
 - Ingreso manual si falta una carta o el proveedor no responde. Las imágenes son URLs externas opcionales.
 - Stock separado por carta del proveedor, variante, idioma y condición; precio propio de la tienda en CLP enteros.
 - Ingresos repetidos del catálogo suman unidades. El ingreso manual crea una variante nueva; para reponer una ya existente se puede editar su cantidad con un motivo.

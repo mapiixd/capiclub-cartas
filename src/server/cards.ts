@@ -33,6 +33,34 @@ function pokemonCard(card: any): CardReference {
     imageUrl: card.image ? `${card.image}/low.webp` : "",
   };
 }
+function pokemonSetId(cardId: string) {
+  const separator = cardId.lastIndexOf("-");
+  return separator < 0 ? "" : cardId.slice(0, separator);
+}
+async function pokemonCatalog(language: string) {
+  const [sets, pocket] = await Promise.all([
+    cachedJson(`https://api.tcgdex.net/v2/${language}/sets`),
+    cachedJson("https://api.tcgdex.net/v2/en/series/tcgp"),
+  ]);
+  if (
+    !Array.isArray(sets) ||
+    pocket?.id !== "tcgp" ||
+    !Array.isArray(pocket.sets)
+  )
+    throw new Error("Invalid Pokémon collections response");
+  return {
+    sets: new Map<string, string>(
+      sets.map((set: any) => [String(set.id), String(set.name)]),
+    ),
+    pocketSets: new Set<string>(pocket.sets.map((set: any) => String(set.id))),
+  };
+}
+function isPocket(card: any, pocketSets: Set<string>) {
+  return (
+    pocketSets.has(String(card.set?.id ?? pokemonSetId(String(card.id)))) ||
+    (typeof card.image === "string" && card.image.includes("/tcgp/"))
+  );
+}
 function onePieceCard(card: any): CardReference {
   return {
     game: "one-piece",
@@ -53,12 +81,19 @@ export async function cardDetail(id: string, language = "en") {
   )
     throw new DomainError("Identificador de carta inválido.");
   try {
-    return pokemonCard(
-      await cachedJson(
+    const [card, catalog] = await Promise.all([
+      cachedJson(
         `https://api.tcgdex.net/v2/${language}/cards/${encodeURIComponent(id)}`,
       ),
-    );
-  } catch {
+      pokemonCatalog(language),
+    ]);
+    if (isPocket(card, catalog.pocketSets))
+      throw new DomainError(
+        "Esta carta pertenece a Pokémon Pocket. El catálogo admite solo cartas del TCG físico.",
+      );
+    return pokemonCard(card);
+  } catch (error) {
+    if (error instanceof DomainError) throw error;
     throw new DomainError(
       "No pudimos consultar Pokémon en este momento. Puedes ingresar la carta manualmente.",
       503,
@@ -72,15 +107,43 @@ export async function searchCards(game: Game, query: string, language = "en") {
     throw new DomainError("Idioma inválido.");
   if (game === "pokemon") {
     try {
-      if (/^[a-zA-Z0-9.]+-\d+[a-zA-Z]?$/.test(query))
+      const catalog = await pokemonCatalog(language);
+      const setId = pokemonSetId(query);
+      if (catalog.pocketSets.has(setId)) return { cards: [], warning: "" };
+      if (catalog.sets.has(setId))
         return { cards: [await cardDetail(query, language)], warning: "" };
       const url = new URL(`https://api.tcgdex.net/v2/${language}/cards`);
       url.searchParams.set("name", query);
-      url.searchParams.set("pagination:page", "1");
       url.searchParams.set("pagination:itemsPerPage", "24");
-      const data = await cachedJson(url.toString());
-      if (!Array.isArray(data)) throw new Error("Invalid provider response");
-      return { cards: data.slice(0, 24).map(pokemonCard), warning: "" };
+      const cards: CardReference[] = [];
+      let more = true;
+      // Pocket results must not consume the entire first page of physical cards.
+      for (let page = 1; page <= 5 && cards.length < 24 && more; page++) {
+        url.searchParams.set("pagination:page", String(page));
+        const data = await cachedJson(url.toString());
+        if (!Array.isArray(data)) throw new Error("Invalid provider response");
+        for (const card of data) {
+          if (isPocket(card, catalog.pocketSets)) continue;
+          const setId = String(card.set?.id ?? pokemonSetId(String(card.id)));
+          cards.push(
+            pokemonCard({
+              ...card,
+              set: {
+                ...card.set,
+                name: card.set?.name ?? catalog.sets.get(setId) ?? setId,
+              },
+            }),
+          );
+        }
+        more = data.length === 24;
+      }
+      return {
+        cards: cards.slice(0, 24),
+        warning:
+          more && cards.length < 24
+            ? "La búsqueda es parcial. Usa un nombre más preciso o el código de la carta para ver más resultados."
+            : "",
+      };
     } catch {
       throw new DomainError(
         "El catálogo de Pokémon no está disponible ahora. Puedes ingresar la carta manualmente e intentar la búsqueda más tarde.",
