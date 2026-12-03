@@ -86,7 +86,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 En producción la aplicación **exige PostgreSQL externo**. No persiste stock en el filesystem temporal de Vercel. Las conexiones usan `pg`, consultas parametrizadas sin nombre y una conexión por instancia para compatibilidad con el pooler. Cada transacción usa un mismo cliente hasta confirmar o revertir.
 
-La base se utiliza solo desde el servidor; no hacen falta claves de Supabase en el navegador. Las migraciones habilitan RLS sin políticas públicas en todas las tablas, para bloquear su lectura anónima mediante la Data API. No agregues políticas públicas; opcionalmente desactiva esa API si no la necesitas. Ver [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+La base se utiliza solo desde el servidor; no hacen falta claves de Supabase en el navegador. Las migraciones habilitan RLS y un bloqueo restrictivo explícito en todas las tablas, para impedir el acceso directo mediante la Data API. No agregues permisos públicos; opcionalmente desactiva esa API si no la necesitas. Ver [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 La base local no se copia automáticamente a Supabase. Los despliegues de preview deben usar otra base de datos. No apuntarlos a producción para probar ventas.
 

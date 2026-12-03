@@ -1,3 +1,20 @@
+export const privateTables = [
+  "admins",
+  "sessions",
+  "login_attempts",
+  "stock",
+  "tickets",
+  "ticket_lines",
+  "stock_movements",
+  "schema_migrations",
+  "tcgcsv_catalog_groups",
+  "tcgcsv_catalog_sync",
+  "reservations",
+  "reservation_lines",
+  "reservation_events",
+  "reservation_requests",
+] as const;
+
 export const schema = `
 CREATE TABLE IF NOT EXISTS admins (
  id UUID PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, password_hash TEXT NOT NULL,
@@ -145,6 +162,25 @@ export const migrations = [
     ALTER TABLE reservation_lines ENABLE ROW LEVEL SECURITY;
     ALTER TABLE reservation_events ENABLE ROW LEVEL SECURITY;
     ALTER TABLE reservation_requests ENABLE ROW LEVEL SECURITY;
+    `,
+  },
+  {
+    version: 5,
+    // Restrictive false policies preserve server-owner access and deny every direct API role,
+    // even if somebody later adds a permissive policy or grants table privileges by mistake.
+    sql:
+      privateTables
+        .map(
+          (table) =>
+            `CREATE POLICY block_direct_api ON ${table} AS RESTRICTIVE FOR ALL TO PUBLIC USING (false) WITH CHECK (false);`,
+        )
+        .join("\n") +
+      `
+    CREATE INDEX sessions_admin_idx ON sessions(admin_id);
+    CREATE INDEX tickets_admin_idx ON tickets(admin_id);
+    CREATE INDEX ticket_lines_stock_idx ON ticket_lines(stock_id);
+    CREATE INDEX stock_movements_admin_idx ON stock_movements(admin_id);
+    CREATE INDEX stock_movements_ticket_idx ON stock_movements(ticket_id);
     `,
   },
 ];

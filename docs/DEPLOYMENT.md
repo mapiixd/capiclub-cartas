@@ -23,7 +23,7 @@ ALTER TABLE stock_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
 ```
 
-El propietario de las tablas mantiene acceso desde el servidor; los roles anónimos no deberían tener políticas. No guardar la contraseña de conexión en el repositorio ni en variables públicas.
+El propietario de las tablas mantiene acceso desde el servidor. La migración 5 hace explícito el bloqueo con una política restrictiva `block_direct_api` que siempre devuelve false en las 14 tablas, sin conceder acceso a los roles públicos. No guardar la contraseña de conexión en el repositorio ni en variables públicas.
 
 ## Instalación inicial
 

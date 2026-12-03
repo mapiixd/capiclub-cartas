@@ -63,4 +63,6 @@ PDFKit genera los PDF en el servidor bajo demanda a partir del snapshot del pedi
 
 Catálogo y administración cargan como máximo 10.000 variantes, con visualización progresiva en pantalla. Tickets e historial muestran los últimos 200 registros. Antes de superar esa escala, implementar paginación y búsqueda en servidor. No hay actualización push del stock.
 
-Se implementan el esquema inicial (migración 1) y RLS sin políticas públicas para las tablas (migración 2). Los cambios futuros deben agregarse como migraciones nuevas; editar una migración aplicada no modifica bases ya creadas.
+Las migraciones habilitan RLS en todas las tablas. La migración 5 agrega una política restrictiva `block_direct_api` con `USING (false)` y `WITH CHECK (false)` en las 14 tablas: incluso si después se concedieran permisos o se añadiera por error una política permisiva, el acceso directo de los roles sin bypass de RLS sigue bloqueado. El servidor utiliza la conexión del propietario, que conserva su acceso. Los roles públicos de Supabase tampoco tienen privilegios sobre tablas ni secuencias. La misma migración añade índices de las cinco claves foráneas que no tenían cobertura.
+
+Los cambios futuros deben agregarse como migraciones nuevas; editar una migración aplicada no modifica bases ya creadas. Un aviso informativo de índice todavía sin uso no justifica eliminar un índice que cubre una clave foránea o una consulta necesaria.
