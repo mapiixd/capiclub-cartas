@@ -1,5 +1,137 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
 
+.header-cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.87rem;
+  font-weight: 650;
+}
+.cart-added {
+  margin: 10px 0;
+}
+.cart-page,
+.reservation-page {
+  padding-top: 42px;
+  padding-bottom: 56px;
+}
+.panel-padding {
+  padding: 24px;
+}
+.customer-cart-lines {
+  padding: 0 24px;
+}
+.customer-cart-line {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 105px;
+  gap: 18px;
+  align-items: start;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.customer-cart-line:last-child {
+  border-bottom: 0;
+}
+.customer-cart-line > .card-image {
+  width: 64px;
+  height: 90px;
+}
+.customer-cart-description {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.customer-cart-description small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.customer-cart-controls {
+  display: grid;
+  grid-template-columns: 1fr 30px;
+  align-items: end;
+  gap: 10px 4px;
+}
+.customer-cart-controls label {
+  font-size: 0.7rem;
+}
+.customer-cart-controls input {
+  width: 66px;
+  min-width: 0;
+  padding: 8px;
+}
+.customer-cart-controls > strong {
+  grid-column: 1 / -1;
+  text-align: right;
+  font-size: 0.9rem;
+}
+.checkout-summary {
+  align-self: start;
+}
+.recent-reservations {
+  margin-top: 28px;
+}
+.recent-reservations ul {
+  margin: 0;
+  padding: 20px 24px;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.stock-reserved-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  margin-top: 5px;
+}
+.reservation-private-note {
+  margin-top: 20px;
+}
+.reservation-ticket-link {
+  margin-bottom: 20px;
+}
+.receipt-details strong,
+.receipt-table td,
+.receipt-bottom p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .header-cart {
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+  .cart-page,
+  .reservation-page {
+    padding-top: 24px;
+  }
+  .customer-checkout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .customer-cart-lines {
+    padding: 0 16px;
+  }
+  .customer-cart-line {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .customer-cart-line > .card-image {
+    width: 46px;
+    height: 65px;
+  }
+  .customer-cart-controls {
+    grid-column: 2;
+    grid-template-columns: 70px 32px 1fr;
+    align-items: center;
+  }
+  .customer-cart-controls > strong {
+    grid-column: auto;
+  }
+  .panel-padding {
+    padding: 20px 16px;
+  }
+}
+
 :root {
   --bg: #f6f7fa;
   --surface: #fff;

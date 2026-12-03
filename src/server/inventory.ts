@@ -13,7 +13,7 @@ export class DomainError extends Error {
   }
 }
 
-const stockColumns = `id, game, source, external_id AS "externalId", name, code,
+export const stockColumns = `id, game, source, external_id AS "externalId", name, code,
  set_name AS "setName", rarity, image_url AS "imageUrl", variant, language, condition, price, quantity, active`;
 
 export async function listStock(
@@ -21,11 +21,11 @@ export async function listStock(
   admin = false,
 ): Promise<StockItem[]> {
   return (await db.query(
-    `SELECT ${stockColumns} FROM stock ${admin ? "" : "WHERE active AND quantity > 0"} ORDER BY updated_at DESC, id LIMIT 10000`,
+    `SELECT ${admin ? stockColumns + ', reserved_quantity AS "reservedQuantity"' : stockColumns.replace("price, quantity, active", "price, (quantity-reserved_quantity) AS quantity, active")} FROM stock ${admin ? "" : "WHERE active AND quantity > reserved_quantity"} ORDER BY updated_at DESC, id LIMIT 10000`,
   )) as unknown as StockItem[];
 }
 
-async function movement(
+export async function movement(
   tx: Queryable,
   stockId: string,
   adminId: string,
@@ -108,13 +108,18 @@ export async function editStock(
   const data = editStockSchema.parse(input);
   return db.transaction(async (tx) => {
     const [current] = await tx.query(
-      "SELECT quantity FROM stock WHERE id=$1 FOR UPDATE",
+      "SELECT quantity,reserved_quantity FROM stock WHERE id=$1 FOR UPDATE",
       [id],
     );
     if (!current) throw new DomainError("No se encontró la carta.", 404);
     if (Number(current.quantity) !== data.expectedQuantity)
       throw new DomainError(
         "El stock cambió mientras editabas. Recarga e intenta nuevamente.",
+        409,
+      );
+    if (data.quantity < Number(current.reserved_quantity))
+      throw new DomainError(
+        "El stock físico no puede ser menor que las unidades reservadas. Cancela primero las reservas correspondientes.",
         409,
       );
     await tx.query(
@@ -193,7 +198,7 @@ export async function createTicket(
         );
       const [item] = await tx.query(
         `UPDATE stock SET quantity=quantity-$1, updated_at=NOW()
-        WHERE id=$2 AND active AND quantity >= $1 RETURNING ${stockColumns}`,
+        WHERE id=$2 AND active AND quantity-reserved_quantity >= $1 RETURNING ${stockColumns}`,
         [line.quantity, line.stockId],
       );
       if (!item)

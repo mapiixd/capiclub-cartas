@@ -17,6 +17,7 @@ import {
   editStock,
 } from "@/server/inventory";
 import { apiError, readBody, verifyOrigin } from "@/server/http";
+import { resolveReservation } from "@/server/reservations";
 
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
@@ -39,6 +40,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
     const db = await getDb();
+    if (
+      body.action === "complete-reservation" ||
+      body.action === "cancel-reservation"
+    ) {
+      const result = await resolveReservation(
+        db,
+        admin.id,
+        z.uuid().parse(body.id),
+        body.action === "complete-reservation" ? "complete" : "cancel",
+        body.action === "cancel-reservation"
+          ? z.string().parse(body.reason)
+          : "",
+      );
+      return NextResponse.json({ ok: true, ...result });
+    }
     if (body.action === "add-stock") {
       const id = await addStock(db, admin.id, stockSchema.parse(body.data));
       return NextResponse.json({ ok: true, id });

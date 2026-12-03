@@ -58,6 +58,23 @@ export const loginSchema = z.object({
     .transform((v) => v.toLowerCase()),
   password: z.string().min(1).max(200),
 });
+export const reservationSchema = saleSchema.extend({
+  accessToken: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/, "La solicitud de reserva no es válida."),
+  customer: text(150).min(2, "Escribe tu nombre."),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .regex(/^\+?[\d ()-]{8,30}$/, "Escribe un teléfono de contacto válido.")
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine(
+      (v) => v.length >= 8 && v.length <= 15,
+      "Escribe un teléfono de contacto válido.",
+    ),
+  lines: saleSchema.shape.lines,
+});
 export const setupSchema = loginSchema.extend({
   name: text(100).min(2),
   password: z.string().min(12, "Usa al menos 12 caracteres.").max(200),

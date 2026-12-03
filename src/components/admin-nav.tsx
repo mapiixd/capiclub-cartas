@@ -2,7 +2,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Layers3, ReceiptText, History, LogOut } from "lucide-react";
+import {
+  Layers3,
+  ReceiptText,
+  History,
+  LogOut,
+  ShoppingBag,
+} from "lucide-react";
 import { adminRequest } from "./ui";
 export function AdminNav({ name }: { name: string }) {
   const pathname = usePathname();
@@ -15,6 +21,7 @@ export function AdminNav({ name }: { name: string }) {
         <nav aria-label="Administración">
           {[
             { href: "/admin", label: "Inventario", Icon: Layers3 },
+            { href: "/admin/reservas", label: "Reservas", Icon: ShoppingBag },
             { href: "/admin/tickets", label: "Tickets", Icon: ReceiptText },
             { href: "/admin/movimientos", label: "Movimientos", Icon: History },
           ].map(({ href, label, Icon }) => {

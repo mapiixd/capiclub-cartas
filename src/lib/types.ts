@@ -30,6 +30,7 @@ export interface StockItem extends CardReference {
   condition: string;
   price: number;
   quantity: number;
+  reservedQuantity?: number;
   active: boolean;
 }
 export interface Ticket {
@@ -60,4 +61,28 @@ export interface Admin {
   id: string;
   email: string;
   name: string;
+}
+
+export interface Reservation {
+  id: string;
+  number: number;
+  status: "pending" | "completed" | "cancelled";
+  customer: string;
+  phone: string;
+  notes: string;
+  total: number;
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by_name: string | null;
+  cancel_reason: string | null;
+  ticket_id: string | null;
+  ticket_number: number | null;
+  ticket_status: "confirmed" | "cancelled" | null;
+}
+export interface ReservationLine extends TicketLine {
+  set_name: string;
+}
+export interface ReservationDetail {
+  reservation: Reservation;
+  lines: ReservationLine[];
 }

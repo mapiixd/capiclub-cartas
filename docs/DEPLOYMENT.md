@@ -49,6 +49,18 @@ Las cartas existentes de `optcg` o `manual` conservan sus identificadores, preci
 
 Referencias: [uso de TCGCSV](https://tcgcsv.com/docs#usage-guidelines), [cron en Vercel](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
 
+## Carrito y reservas
+
+La migración 4 añade el stock reservado y las tablas privadas de pedidos, líneas, eventos y límite de solicitudes. Aplicarla antes de publicar la versión con el carrito. En Supabase, además de habilitar RLS sin políticas públicas, revocar todos los privilegios de `anon` y `authenticated` sobre las nuevas tablas y sus secuencias. No necesita nuevas variables de entorno.
+
+La compra de una reserva se procesa en `/admin/reservas`: el administrador confirma pago y retiro o cancela indicando el motivo. Las reservas no vencen automáticamente y no hay correos ni mensajes automáticos. Los precios de las líneas se congelan al reservar. El catálogo y las ventas directas descuentan las unidades apartadas de lo disponible.
+
+El PDF se genera bajo demanda sin almacenamiento permanente. Las funciones incluyen la fuente licenciada en `assets/fonts` y el logo mediante `outputFileTracingIncludes`; PDFKit se ejecuta como paquete externo de servidor. Verificar un PDF descargado desde producción después de cambiar esas rutas o la configuración de trazas.
+
+Los tokens privados de consulta y descarga no deben registrarse en logs personalizados ni compartirse públicamente. Enlaces y PDFs son personales. Los límites de reservas no sustituyen una verificación del teléfono.
+
+Una vez que existan reservas pendientes, no volver a una versión que desconozca `reserved_quantity`. Si fuera necesaria una reversión, deshabilitar primero las nuevas reservas y conservar una versión compatible con el cálculo de disponibilidad. Nunca eliminar o reiniciar el stock reservado para resolver una incidencia.
+
 ## Respaldo del stock
 
 Los datos locales están en `.data/postgres/`, exclusivos del modo desarrollo. Detener todas las instancias antes de copiar esa carpeta. No ejecutar dos procesos de PGlite sobre la misma carpeta.

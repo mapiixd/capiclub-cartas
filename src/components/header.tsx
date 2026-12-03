@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { LayoutGrid, LockKeyhole } from "lucide-react";
+import { CartLink } from "./cart-provider";
 export const storeName =
   process.env.NEXT_PUBLIC_STORE_NAME || "CapiClub Cartas";
 export function Header({ admin = false }: { admin?: boolean }) {
@@ -39,6 +40,7 @@ export function Header({ admin = false }: { admin?: boolean }) {
               <span>Administración</span>
             </Link>
           )}
+          {!admin && <CartLink />}
         </nav>
       </div>
     </header>

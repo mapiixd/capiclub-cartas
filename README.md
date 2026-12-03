@@ -51,10 +51,14 @@ Opcionalmente copia `.env.example` a `.env.local` para personalizar el nombre, W
 - Tickets de varias cartas: solo la confirmación descuenta stock. El borrador vive en pantalla y se pierde si cierras o recargas la página.
 - Validación de stock y precio, transacciones atómicas y claves de solicitud para evitar ventas duplicadas al reintentar.
 - Anulación completa de tickets con reposición de stock una sola vez, sin borrar el historial.
-- Ticket imprimible en A4 o guardable como PDF desde el diálogo de impresión del navegador.
-- Enlace opcional a WhatsApp. El cliente consulta; la venta siempre la confirma el administrador.
+- Carrito público persistente en el dispositivo. El cliente confirma una reserva con nombre y teléfono, sin crear una cuenta; añadir al carrito no bloquea unidades.
+- Reservas pendientes de retiro, con código y enlace privado. El administrador puede efectuar la compra al recibir el pago en tienda o cancelar para liberar las unidades.
+- Tickets de reserva y venta descargables como archivos PDF con logo, detalle de variantes, total y paginación; también se conserva la impresión del ticket de venta.
+- Enlace opcional a WhatsApp para consultas.
 
-El stock público se consulta al abrir o actualizar la página; no hay sincronización en tiempo real. La confirmación de venta siempre valida contra la base de datos actual.
+El stock público se consulta al abrir o actualizar la página; no hay sincronización en tiempo real. La confirmación de venta o reserva siempre valida contra la base de datos actual. Las reservas permanecen pendientes hasta que el administrador las complete o cancele; no vencen automáticamente. Los precios confirmados quedan guardados y se mantienen al retirar.
+
+El inventario administrativo distingue stock físico, reservado y disponible. El catálogo y las ventas directas muestran solo unidades disponibles. La reserva no registra una venta: el retiro descuenta el stock físico una sola vez y crea el ticket de venta. Cancelar la reserva únicamente libera las unidades apartadas.
 
 ## Desplegar en Vercel con Supabase
 
@@ -111,6 +115,6 @@ En la verificación inicial del 2 de diciembre de 2026, OPTCG API respondió cor
 
 ## Alcance pendiente
 
-Esta versión no incluye pagos web, cuentas de clientes, reservas, devoluciones parciales, facturación electrónica, recuperación de contraseña por correo, múltiples administradores, carga masiva ni sincronización con otros inventarios. El ticket es un comprobante interno.
+Esta versión no incluye pagos web, cuentas de clientes, vencimiento automático de reservas, verificación del teléfono, notificaciones automáticas, devoluciones parciales, facturación electrónica, recuperación de contraseña por correo, múltiples administradores, carga masiva ni sincronización con otros inventarios. El ticket es un comprobante interno.
 
 Ver [ARCHITECTURE.md](docs/ARCHITECTURE.md) para las decisiones técnicas.

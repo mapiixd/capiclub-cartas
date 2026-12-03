@@ -11,6 +11,7 @@ import {
   MessageCircle,
   X,
   PackageSearch,
+  ShoppingBag,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -21,6 +22,8 @@ import {
 } from "@/lib/types";
 import { money } from "@/lib/format";
 import { CardImage, Modal } from "./ui";
+import { useCart } from "./cart-provider";
+import Link from "next/link";
 
 export function Catalog({
   items,
@@ -38,6 +41,7 @@ export function Catalog({
   const [filters, setFilters] = useState(false);
   const [selected, setSelected] = useState<StockItem | null>(null);
   const router = useRouter();
+  const cart = useCart();
   const sets = [
     ...new Set(
       items
@@ -346,8 +350,8 @@ export function Catalog({
         <div>
           <strong>¿Encontraste la carta que buscabas?</strong>
           <p>
-            Contáctanos con su nombre y código. La tienda confirma tu compra y
-            disponibilidad.
+            Agrégala al carrito y confirma tu reserva para retirarla y pagar en
+            la tienda.
           </p>
         </div>
       </aside>
@@ -390,6 +394,30 @@ export function Catalog({
                 </div>
               </dl>
               <strong className="detail-price">{money(selected.price)}</strong>
+              <button
+                className="button button-primary full-width"
+                disabled={
+                  !cart.ready ||
+                  (cart.entries.find((row) => row.stockId === selected.id)
+                    ?.quantity ?? 0) >= selected.quantity ||
+                  (cart.entries.length >= 100 &&
+                    !cart.entries.some((row) => row.stockId === selected.id))
+                }
+                onClick={() => cart.add(selected)}
+              >
+                <ShoppingBag size={18} /> Añadir al carrito
+              </button>
+              <p className="helper cart-added" role="status">
+                {cart.entries.find((row) => row.stockId === selected.id)
+                  ?.quantity ?? 0}{" "}
+                en tu carrito. El stock se reserva al confirmar el pedido.
+              </p>
+              <Link
+                href="/carrito"
+                className="button button-outline full-width"
+              >
+                Revisar carrito y reservar
+              </Link>
               {/^\d{8,15}$/.test(whatsapp) ? (
                 <a
                   className="button button-primary full-width"
@@ -400,12 +428,7 @@ export function Catalog({
                   <MessageCircle size={18} />
                   Consultar por WhatsApp
                 </a>
-              ) : (
-                <p className="helper">
-                  Para comprar, consulta a la tienda indicando el nombre, código
-                  y variante de esta carta.
-                </p>
-              )}
+              ) : null}
             </div>
           </div>
         </Modal>

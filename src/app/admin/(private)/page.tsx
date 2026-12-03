@@ -34,7 +34,12 @@ export default async function AdminHome() {
             <Layers3 size={19} />
             Cartas publicadas
           </span>
-          <strong>{active.filter((i) => i.quantity > 0).length}</strong>
+          <strong>
+            {
+              active.filter((i) => i.quantity > (i.reservedQuantity ?? 0))
+                .length
+            }
+          </strong>
           <small>Variantes con stock disponible</small>
         </div>
         <div className="stat-card">
@@ -43,7 +48,13 @@ export default async function AdminHome() {
             Unidades en stock
           </span>
           <strong>{active.reduce((n, i) => n + i.quantity, 0)}</strong>
-          <small>Pokémon y One Piece</small>
+          <small>
+            Incluye {items.reduce((n, i) => n + (i.reservedQuantity ?? 0), 0)}{" "}
+            unidades reservadas ·{" "}
+            <Link href="/admin/reservas" className="table-link">
+              Ver reservas
+            </Link>
+          </small>
         </div>
         <div className="stat-card">
           <span>

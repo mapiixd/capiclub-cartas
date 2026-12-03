@@ -101,4 +101,50 @@ export const migrations = [
     ALTER TABLE tcgcsv_catalog_sync ENABLE ROW LEVEL SECURITY;
     `,
   },
+  {
+    version: 4,
+    sql: `
+    ALTER TABLE stock ADD COLUMN reserved_quantity INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE stock ADD CONSTRAINT stock_reserved_check CHECK (reserved_quantity >= 0 AND reserved_quantity <= quantity);
+    CREATE TABLE reservations (
+      id UUID PRIMARY KEY, number SERIAL UNIQUE NOT NULL,
+      request_key UUID UNIQUE NOT NULL, request_hash TEXT NOT NULL,
+      token_hash TEXT UNIQUE NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','completed','cancelled')),
+      customer TEXT NOT NULL, phone TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '',
+      total INTEGER NOT NULL CHECK (total >= 0),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), resolved_at TIMESTAMPTZ,
+      resolved_by UUID REFERENCES admins(id), cancel_reason TEXT,
+      ticket_id UUID UNIQUE REFERENCES tickets(id)
+    );
+    CREATE INDEX reservations_status_created_idx ON reservations(status,created_at DESC);
+    CREATE INDEX reservations_phone_pending_idx ON reservations(phone) WHERE status='pending';
+    CREATE TABLE reservation_lines (
+      id UUID PRIMARY KEY, reservation_id UUID NOT NULL REFERENCES reservations(id),
+      stock_id UUID NOT NULL REFERENCES stock(id), name TEXT NOT NULL, code TEXT NOT NULL,
+      set_name TEXT NOT NULL, game TEXT NOT NULL, variant TEXT NOT NULL, language TEXT NOT NULL,
+      condition TEXT NOT NULL, quantity INTEGER NOT NULL CHECK (quantity > 0),
+      unit_price INTEGER NOT NULL CHECK (unit_price >= 0), subtotal INTEGER NOT NULL CHECK (subtotal >= 0),
+      UNIQUE(reservation_id,stock_id)
+    );
+    CREATE INDEX reservation_lines_stock_idx ON reservation_lines(stock_id);
+    CREATE TABLE reservation_events (
+      id UUID PRIMARY KEY, reservation_id UUID NOT NULL REFERENCES reservations(id),
+      action TEXT NOT NULL CHECK (action IN ('pending','completed','cancelled')),
+      admin_id UUID REFERENCES admins(id), reason TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX reservation_events_reservation_idx ON reservation_events(reservation_id,created_at);
+    CREATE INDEX reservation_events_admin_idx ON reservation_events(admin_id);
+    CREATE INDEX reservations_resolved_by_idx ON reservations(resolved_by);
+    CREATE TABLE reservation_requests (
+      id BIGSERIAL PRIMARY KEY, identifier TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX reservation_requests_identifier_idx ON reservation_requests(identifier,created_at);
+    ALTER TABLE reservations ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE reservation_lines ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE reservation_events ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE reservation_requests ENABLE ROW LEVEL SECURITY;
+    `,
+  },
 ];

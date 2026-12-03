@@ -1,7 +1,21 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  serverExternalPackages: ["@electric-sql/pglite", "pg", "pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/reservations/*/pdf": [
+      "./assets/fonts/NotoSansJP-Regular.otf",
+      "./src/app/apple-icon.png",
+    ],
+    "/api/tickets/*/pdf": [
+      "./assets/fonts/NotoSansJP-Regular.otf",
+      "./src/app/apple-icon.png",
+    ],
+    "/api/admin/reservations/*/pdf": [
+      "./assets/fonts/NotoSansJP-Regular.otf",
+      "./src/app/apple-icon.png",
+    ],
+  },
   outputFileTracingExcludes: {
     "/*": [
       "./.data/**/*",
@@ -24,6 +38,14 @@ const config: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
+        ],
+      },
+      {
+        source: "/reservas/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
     ];

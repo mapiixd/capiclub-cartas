@@ -33,7 +33,7 @@ Para cartas manuales no se deduplica por nombre o código: pueden coincidir en d
 2. Abrir transacción y bloquear la clave de solicitud con advisory lock.
 3. Si ya existe, devolver el mismo ticket cuando coincide el contenido; rechazar su reutilización con contenido distinto.
 4. Bloquear las cartas ordenadas por UUID para evitar invertir el orden de bloqueos entre dos ventas.
-5. Comprobar el precio revisado por el administrador y descontar con `UPDATE ... WHERE active AND quantity >= cantidad`.
+5. Comprobar el precio revisado por el administrador y descontar con `UPDATE ... WHERE active AND quantity - reserved_quantity >= cantidad`.
 6. Guardar líneas con nombre, código, variante, idioma, condición y precio históricos; registrar los movimientos y el total.
 7. Confirmar la transacción. Si una línea falla, no se guarda el ticket ni se descuenta ninguna carta.
 
@@ -44,6 +44,20 @@ La base impide cantidades negativas. El total de un ticket se limita a 2.000 mil
 La anulación bloquea el ticket, repone las líneas y registra quién la realizó en una sola transacción. Reintentar una anulación no vuelve a sumar unidades. El estado y motivo se conservan.
 
 Un ajuste recibe la cantidad que vio el administrador. Si hubo una venta o ingreso desde entonces, se rechaza y se pide actualizar; evita sobrescribir movimientos recientes con un conteo desactualizado.
+
+## Reservas de clientes
+
+La migración 4 agrega `stock.reserved_quantity`, `reservations`, `reservation_lines`, `reservation_events` y `reservation_requests`. `quantity` sigue siendo el stock físico. Una restricción impide que el reservado sea negativo o supere al físico. El catálogo y las ventas directas trabajan sobre `quantity - reserved_quantity`; un ajuste no puede reducir el físico por debajo de lo reservado.
+
+El carrito público guarda referencias y precios revisados en `localStorage`, con esquema versionado y límites. Confirmar requiere nombre, teléfono, una clave UUID y un token de 32 bytes generado mediante Web Crypto. El servidor bloquea la solicitud y las cartas en orden, valida stock/precios y aumenta la cantidad reservada en una transacción. Conserva snapshots de las líneas y un evento. Si una línea falla, se revierte el pedido completo. Reintentar con la misma clave, contenido y token devuelve el mismo pedido sin apartar más unidades.
+
+La consulta de un pedido requiere su token secreto; solo se guarda su hash SHA-256. El número legible no da acceso a los datos. La página y los PDF usan no-store, noindex y no-referrer. Los roles públicos de la Data API no tienen acceso a las tablas; los administradores usan rutas autenticadas. Se limita a tres reservas pendientes por teléfono normalizado y diez reservas por identificador de red por hora. No hay verificación telefónica ni envío de mensajes.
+
+Completar una reserva exige sesión de administrador y bloquea el pedido. En una misma transacción reduce el físico y el reservado, crea una venta al precio histórico, registra movimientos y resuelve el pedido. Repetir la operación no crea otra venta. Cancelar solo reduce el reservado y guarda responsable y motivo. Un pedido resuelto no puede resolverse de otra manera. Anular después el ticket de venta repone el físico una sola vez y el pedido muestra la venta anulada, sin reabrir la reserva.
+
+No se implementa vencimiento automático: las reservas permanecen pendientes hasta resolución administrativa. El cliente recupera sus enlaces en el carrito del mismo dispositivo o conservando el enlace original.
+
+PDFKit genera los PDF en el servidor bajo demanda a partir del snapshot del pedido, con fuente Noto Sans JP estática y subconjunto incrustado. La fuente y el logo son recursos locales incluidos en las funciones; no se descargan imágenes de cartas ni se guardan archivos PDF persistentes. La ruta pública de PDF exige el token del pedido; los PDF administrativos y de venta exigen sesión.
 
 ## Límites actuales
 

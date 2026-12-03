@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Printer, Ban } from "lucide-react";
+import { Printer, Ban, Download } from "lucide-react";
 import { Alert, Busy, Modal, adminRequest } from "./ui";
 export function TicketActions({
   id,
@@ -41,12 +41,16 @@ export function TicketActions({
             Anular venta
           </button>
         )}
+        <a className="button button-primary" href={`/api/tickets/${id}/pdf`}>
+          <Download size={18} />
+          Descargar PDF
+        </a>
         <button
           className="button button-primary"
           onClick={() => window.print()}
         >
           <Printer size={18} />
-          Imprimir / PDF
+          Imprimir
         </button>
       </div>
       {open && (

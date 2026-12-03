@@ -17,9 +17,9 @@ export function Inventory({ items }: { items: StockItem[] }) {
       (!game || i.game === game) &&
       (!status ||
         (status === "available"
-          ? i.active && i.quantity > 0
+          ? i.active && i.quantity > (i.reservedQuantity ?? 0)
           : status === "empty"
-            ? i.quantity === 0
+            ? i.quantity === (i.reservedQuantity ?? 0)
             : !i.active)) &&
       `${i.name} ${i.code} ${i.variant}`
         .toLowerCase()
@@ -68,7 +68,7 @@ export function Inventory({ items }: { items: StockItem[] }) {
         >
           <option value="">Todos los estados</option>
           <option value="available">Disponibles</option>
-          <option value="empty">Sin stock</option>
+          <option value="empty">Sin unidades disponibles</option>
           <option value="hidden">Ocultas</option>
         </select>
       </div>
@@ -81,7 +81,7 @@ export function Inventory({ items }: { items: StockItem[] }) {
                   <th>Carta</th>
                   <th>Variante</th>
                   <th>Precio</th>
-                  <th>Stock</th>
+                  <th>Stock físico / disponible</th>
                   <th>Estado</th>
                   <th>
                     <span className="sr-only">Acciones</span>
@@ -121,16 +121,22 @@ export function Inventory({ items }: { items: StockItem[] }) {
                       >
                         {i.quantity}
                       </span>
+                      <small className="stock-reserved-detail">
+                        {i.reservedQuantity ?? 0} reservadas ·{" "}
+                        {i.quantity - (i.reservedQuantity ?? 0)} disponibles
+                      </small>
                     </td>
                     <td>
                       <span
-                        className={`badge ${!i.active ? "badge-neutral" : i.quantity > 0 ? "badge-green" : "badge-orange"}`}
+                        className={`badge ${!i.active ? "badge-neutral" : i.quantity > (i.reservedQuantity ?? 0) ? "badge-green" : "badge-orange"}`}
                       >
                         {!i.active
                           ? "Oculta"
-                          : i.quantity > 0
+                          : i.quantity > (i.reservedQuantity ?? 0)
                             ? "Publicada"
-                            : "Sin stock"}
+                            : (i.reservedQuantity ?? 0) > 0
+                              ? "Reservada"
+                              : "Sin stock"}
                       </span>
                     </td>
                     <td>
@@ -255,7 +261,7 @@ function EditStock({
             <input
               name="quantity"
               type="number"
-              min={0}
+              min={item.reservedQuantity ?? 0}
               max={1000000}
               step={1}
               defaultValue={item.quantity}
@@ -278,7 +284,9 @@ function EditStock({
           Publicar en el catálogo cuando tenga stock
         </label>
         <p className="helper">
-          Los cambios quedan registrados en el historial de movimientos.
+          El stock físico incluye {item.reservedQuantity ?? 0} unidades
+          reservadas. Los cambios quedan registrados en el historial de
+          movimientos.
         </p>
         <div className="form-actions">
           <button

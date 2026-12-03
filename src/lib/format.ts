@@ -8,6 +8,9 @@ export function money(value: number) {
 export function ticketNumber(value: number) {
   return `CC-${String(value).padStart(6, "0")}`;
 }
+export function reservationNumber(value: number) {
+  return `RES-${String(value).padStart(6, "0")}`;
+}
 export function dateTime(value: string) {
   return new Intl.DateTimeFormat("es-CL", {
     dateStyle: "medium",
