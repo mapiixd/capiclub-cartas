@@ -24,6 +24,7 @@ import { money } from "@/lib/format";
 import { CardImage, Modal } from "./ui";
 import { useCart } from "./cart-provider";
 import Link from "next/link";
+import { CatalogHero } from "./catalog-hero";
 
 export function Catalog({
   items,
@@ -105,24 +106,7 @@ export function Catalog({
             </span>
           </div>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-orbit" />
-          <div className="collect-card art-card-back">
-            <span>ONE PIECE</span>
-            <Swords size={66} strokeWidth={1} />
-            <div className="art-lines" />
-          </div>
-          <div className="collect-card art-card-front">
-            <span>POKÉMON</span>
-            <div className="art-glow">
-              <Zap size={78} strokeWidth={1.2} />
-            </div>
-            <div className="art-lines" />
-            <small>ENCUENTRA TU FAVORITA</small>
-          </div>
-          <span className="art-spark spark-one">✦</span>
-          <span className="art-spark spark-two">✧</span>
-        </div>
+        <CatalogHero items={items} onSelect={setSelected} />
       </section>
       <section className="catalog-section">
         <div className="section-heading">
