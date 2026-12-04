@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Swords, Zap } from "lucide-react";
 import { gameNames, type Game, type StockItem } from "@/lib/types";
 import { money } from "@/lib/format";
@@ -30,9 +30,6 @@ export function CatalogHero({
         item={featured.pokemon}
         onSelect={onSelect}
       />
-      <span className="art-spark spark-one" aria-hidden="true">
-        ✦
-      </span>
       <span className="art-spark spark-two" aria-hidden="true">
         ✧
       </span>
@@ -50,33 +47,38 @@ function FeaturedCard({
   onSelect: (item: StockItem) => void;
 }) {
   const pokemon = game === "pokemon";
-  const className = `collect-card ${pokemon ? "art-card-front" : "art-card-back"}${item ? " hero-featured-card" : ""}${item?.imageUrl ? " hero-card-with-image" : ""}`;
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const imageUrl = item?.imageUrl ?? "";
+  const showImage = !!imageUrl && failedImageUrl !== imageUrl;
+  const className = `collect-card ${pokemon ? "art-card-front" : "art-card-back"}${item ? " hero-featured-card" : ""}${showImage ? " hero-card-with-image" : ""}`;
   const content = (
     <>
-      <div className="hero-card-placeholder" aria-hidden="true">
-        <span>{gameNames[game].toUpperCase()}</span>
-        {pokemon ? (
-          <div className="art-glow">
-            <Zap size={78} strokeWidth={1.2} />
-          </div>
-        ) : (
-          <Swords size={66} strokeWidth={1} />
-        )}
-        <div className="art-lines" />
-        <small>{item ? item.name : "ENCUENTRA TU FAVORITA"}</small>
-      </div>
-      {item?.imageUrl && (
+      {!showImage && (
+        <div className="hero-card-placeholder" aria-hidden="true">
+          <span>{gameNames[game].toUpperCase()}</span>
+          {pokemon ? (
+            <div className="art-glow">
+              <Zap size={78} strokeWidth={1.2} />
+            </div>
+          ) : (
+            <Swords size={66} strokeWidth={1} />
+          )}
+          <div className="art-lines" />
+          <small>{item ? item.name : "ENCUENTRA TU FAVORITA"}</small>
+        </div>
+      )}
+      {showImage && (
         <img
-          key={item.imageUrl}
+          key={imageUrl}
           className="hero-card-image"
-          src={item.imageUrl}
+          src={imageUrl}
           alt=""
+          width={166}
+          height={232}
           loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={(event) => {
-            event.currentTarget.style.display = "none";
-          }}
+          onError={() => setFailedImageUrl(imageUrl)}
         />
       )}
     </>
