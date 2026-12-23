@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Swords, Zap } from "lucide-react";
 import { gameNames, type Game, type StockItem } from "@/lib/types";
 import { money } from "@/lib/format";
+import { catalogGames } from "@/lib/catalog-games";
 import { selectFeaturedCards } from "@/lib/featured-cards";
 
 export function CatalogHero({
@@ -20,11 +21,13 @@ export function CatalogHero({
       aria-label="Cartas destacadas del stock"
     >
       <div className="art-orbit" aria-hidden="true" />
-      <FeaturedCard
-        game="one-piece"
-        item={featured["one-piece"]}
-        onSelect={onSelect}
-      />
+      {catalogGames.includes("one-piece") && (
+        <FeaturedCard
+          game="one-piece"
+          item={featured["one-piece"]}
+          onSelect={onSelect}
+        />
+      )}
       <FeaturedCard
         game="pokemon"
         item={featured.pokemon}

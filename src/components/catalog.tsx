@@ -21,6 +21,7 @@ import {
   type Game,
 } from "@/lib/types";
 import { money } from "@/lib/format";
+import { catalogGames, catalogTitle } from "@/lib/catalog-games";
 import { CardImage, Modal } from "./ui";
 import { useCart } from "./cart-provider";
 import Link from "next/link";
@@ -83,7 +84,7 @@ export function Catalog({
         <div className="hero-copy">
           <span className="eyebrow">
             <span className="tiny-line" />
-            POKÉMON & ONE PIECE
+            {catalogTitle.toUpperCase()}
           </span>
           <h1>
             La próxima pieza
@@ -120,36 +121,38 @@ export function Catalog({
           </button>
         </div>
         <div className="catalog-toolbar">
-          <div
-            className="game-tabs"
-            role="group"
-            aria-label="Filtrar por juego"
-          >
-            {(["all", "pokemon", "one-piece"] as const).map((g) => (
-              <button
-                key={g}
-                aria-pressed={game === g}
-                className={game === g ? "selected" : ""}
-                onClick={() => {
-                  setGame(g);
-                  setSet("");
-                  setVisible(24);
-                }}
-              >
-                {g === "all" ? (
-                  <Layers3 size={16} />
-                ) : g === "pokemon" ? (
-                  <Zap size={16} />
-                ) : (
-                  <Swords size={16} />
-                )}
-                <span>{g === "all" ? "Todas" : gameNames[g]}</span>
-                <small>
-                  {items.filter((i) => g === "all" || i.game === g).length}
-                </small>
-              </button>
-            ))}
-          </div>
+          {catalogGames.length > 1 && (
+            <div
+              className="game-tabs"
+              role="group"
+              aria-label="Filtrar por juego"
+            >
+              {(["all", ...catalogGames] as const).map((g) => (
+                <button
+                  key={g}
+                  aria-pressed={game === g}
+                  className={game === g ? "selected" : ""}
+                  onClick={() => {
+                    setGame(g);
+                    setSet("");
+                    setVisible(24);
+                  }}
+                >
+                  {g === "all" ? (
+                    <Layers3 size={16} />
+                  ) : g === "pokemon" ? (
+                    <Zap size={16} />
+                  ) : (
+                    <Swords size={16} />
+                  )}
+                  <span>{g === "all" ? "Todas" : gameNames[g]}</span>
+                  <small>
+                    {items.filter((i) => g === "all" || i.game === g).length}
+                  </small>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="catalog-tools">
             <label className="search-field">
               <Search size={18} />

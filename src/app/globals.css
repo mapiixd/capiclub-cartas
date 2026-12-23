@@ -611,6 +611,10 @@ small {
   background: linear-gradient(140deg, #f3ce92, #d88655);
   color: #774f39;
 }
+.hero-art:not(:has(.art-card-back)) .art-card-front {
+  left: 120px;
+  transform: rotate(8deg);
+}
 .art-glow {
   width: 115px;
   height: 125px;
@@ -797,6 +801,12 @@ small {
   min-height: 24px;
   min-width: 24px;
   padding: 2px;
+}
+.catalog-tools:only-child {
+  flex: 1;
+}
+.catalog-tools:only-child .search-field {
+  max-width: none;
 }
 .catalog-tools .search-field {
   width: 265px;

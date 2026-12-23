@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { NewTicket } from "@/components/new-ticket";
 import { getDb } from "@/server/db";
-import { listStock } from "@/server/inventory";
+import { games } from "@/lib/types";
+import { listAvailableStock } from "@/server/inventory";
 import { requireAdminPage } from "@/server/auth";
 export const metadata = { title: "Nueva venta" };
 export default async function NewSale() {
@@ -21,7 +22,7 @@ export default async function NewSale() {
           </p>
         </div>
       </div>
-      <NewTicket items={await listStock(await getDb())} />
+      <NewTicket items={await listAvailableStock(await getDb(), games)} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { z } from "zod";
-import type { StockItem, Ticket, TicketLine } from "@/lib/types";
+import type { Game, StockItem, Ticket, TicketLine } from "@/lib/types";
+import { catalogGames } from "@/lib/catalog-games";
 import { editStockSchema, saleSchema, stockSchema } from "@/lib/validation";
 import type { Database, Queryable } from "./db";
 
@@ -20,8 +21,26 @@ export async function listStock(
   db: Queryable,
   admin = false,
 ): Promise<StockItem[]> {
+  if (!admin) return listAvailableStock(db, catalogGames);
   return (await db.query(
-    `SELECT ${admin ? stockColumns + ', reserved_quantity AS "reservedQuantity"' : stockColumns.replace("price, quantity, active", "price, (quantity-reserved_quantity) AS quantity, active")} FROM stock ${admin ? "" : "WHERE active AND quantity > reserved_quantity"} ORDER BY updated_at DESC, id LIMIT 10000`,
+    `SELECT ${stockColumns}, reserved_quantity AS "reservedQuantity"
+     FROM stock ORDER BY updated_at DESC, id LIMIT 10000`,
+  )) as unknown as StockItem[];
+}
+
+export async function listAvailableStock(
+  db: Queryable,
+  games: readonly Game[],
+): Promise<StockItem[]> {
+  const columns = stockColumns.replace(
+    "price, quantity, active",
+    "price, (quantity-reserved_quantity) AS quantity, active",
+  );
+  return (await db.query(
+    `SELECT ${columns} FROM stock
+     WHERE active AND quantity > reserved_quantity AND game = ANY($1::text[])
+     ORDER BY updated_at DESC, id LIMIT 10000`,
+    [games],
   )) as unknown as StockItem[];
 }
 

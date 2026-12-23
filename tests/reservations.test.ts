@@ -33,9 +33,13 @@ beforeEach(async () => {
     "TRUNCATE reservation_requests,reservation_events,reservation_lines,reservations,stock_movements,ticket_lines,tickets,stock RESTART IDENTITY CASCADE",
   );
 });
-const stock = (quantity = 3, name = "Budew") =>
+const stock = (
+  quantity = 3,
+  name = "Budew",
+  game: "pokemon" | "one-piece" = "pokemon",
+) =>
   addStock(db, adminId, {
-    game: "pokemon",
+    game,
     source: "manual",
     externalId: "",
     name,
@@ -65,6 +69,40 @@ const sale = (stockId: string, quantity = 1) => ({
 });
 
 describe("reservas y stock transaccional", () => {
+  it("respeta la publicación de One Piece en el catálogo y al reservar carritos antiguos", async () => {
+    const pokemon = await stock();
+    const onePiece = await stock(2, "Zoro", "one-piece");
+    if (process.env.NEXT_PUBLIC_ENABLE_ONE_PIECE === "true") {
+      expect(await listStock(db)).toHaveLength(2);
+      await createReservation(db, input(onePiece), "enabled");
+      expect(
+        (await listStock(db)).find((row) => row.id === onePiece)?.quantity,
+      ).toBe(1);
+      return;
+    }
+    expect((await listStock(db)).map((row) => row.id)).toEqual([pokemon]);
+    const order = input(pokemon);
+    order.lines.push(...input(onePiece).lines);
+    await expect(createReservation(db, order, "mixed")).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(await db.query("SELECT id FROM reservations")).toHaveLength(0);
+    expect(await listStock(db, true)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: onePiece,
+          active: true,
+          quantity: 2,
+          reservedQuantity: 0,
+        }),
+        expect.objectContaining({
+          id: pokemon,
+          quantity: 3,
+          reservedQuantity: 0,
+        }),
+      ]),
+    );
+  });
   it("aparta unidades sin registrar una venta ni cambiar el stock físico y guarda el detalle original", async () => {
     const id = await stock();
     const data = input(id, 2);

@@ -33,6 +33,10 @@ Una vez creado el primer administrador, el sistema rechaza cualquier otra alta i
 
 ## Catálogo de One Piece desde TCGCSV
 
+La tienda pública muestra solo singles de Pokémon por defecto. La pausa de One Piece bloquea también las nuevas reservas desde carritos antiguos. El stock administrativo, las ventas internas y las reservas ya confirmadas se conservan.
+
+Antes de volver a publicar One Piece, revisa las cantidades y las cartas activas en administración. Configura `NEXT_PUBLIC_ENABLE_ONE_PIECE=true` en Vercel y vuelve a desplegar. Para pausar la publicación, cambia el valor a `false` y vuelve a desplegar.
+
 El catálogo de referencia se descarga en el servidor y se guarda como JSON compacto en las tablas privadas `tcgcsv_catalog_groups` y `tcgcsv_catalog_sync` de Supabase. No se incluyen bases de cartas en el repositorio ni se descargan imágenes. Esta caché es independiente del stock operativo.
 
 - `vercel.json` ejecuta `/api/cron/tcgcsv` una vez al día a las 23:00 UTC, después de la publicación diaria del proveedor. En Hobby la ejecución puede ocurrir dentro de esa hora.

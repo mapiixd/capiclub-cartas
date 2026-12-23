@@ -6,6 +6,7 @@ import type {
   ReservationLine,
 } from "@/lib/types";
 import { reservationSchema } from "@/lib/validation";
+import { catalogGames } from "@/lib/catalog-games";
 import { reservationNumber } from "@/lib/format";
 import type { Database, Queryable } from "./db";
 import { DomainError, movement, stockColumns } from "./inventory";
@@ -102,8 +103,8 @@ export async function createReservation(
         );
       const [item] = await tx.query(
         `UPDATE stock SET reserved_quantity=reserved_quantity+$1,updated_at=NOW()
-        WHERE id=$2 AND active AND quantity-reserved_quantity >= $1 RETURNING ${stockColumns}`,
-        [line.quantity, line.stockId],
+        WHERE id=$2 AND active AND game = ANY($3::text[]) AND quantity-reserved_quantity >= $1 RETURNING ${stockColumns}`,
+        [line.quantity, line.stockId, catalogGames],
       );
       if (!item)
         throw new DomainError(

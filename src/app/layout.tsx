@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { storeName } from "@/components/header";
+import { catalogTitle } from "@/lib/catalog-games";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: `${storeName} · Singles Pokémon & One Piece`,
+    default: `${storeName} · Singles ${catalogTitle}`,
     template: `%s · ${storeName}`,
   },
-  description:
-    "Explora las cartas individuales disponibles en la tienda. Pokémon y One Piece, con precios y stock actualizado.",
+  description: `Explora las cartas individuales de ${catalogTitle} disponibles en la tienda, con precios y stock actualizado.`,
   robots: { index: true, follow: true },
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
