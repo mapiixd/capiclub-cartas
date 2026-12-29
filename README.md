@@ -6,10 +6,9 @@ Carpeta web de cartas individuales Pokémon y One Piece, con catálogo público 
 
 ## Desarrollo local
 
-Requiere Node.js 22 o posterior y npm.
+Requiere Node.js 22 o posterior y npm. Abre una terminal en la raíz del repositorio, donde está `package.json`, y ejecuta los siguientes comandos.
 
 ```powershell
-cd D:\Proyectos\capiclub-cartas
 npm install
 npm run dev
 ```
